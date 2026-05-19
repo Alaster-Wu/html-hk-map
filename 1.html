@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Maps 路线测试</title>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+    }
+
+    .panel {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      background: white;
+      padding: 14px 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      max-width: 320px;
+    }
+
+    .panel h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .panel p {
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    .panel button {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      background: #1a73e8;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .panel button:hover {
+      background: #1558b0;
+    }
+
+    #route-info {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #333;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="panel">
+    <h3>路线模拟测试</h3>
+    <p><strong>起点：</strong>上海人民广场</p>
+    <p><strong>终点：</strong>上海虹桥火车站</p>
+    <button onclick="drawRoute()">绘制路线</button>
+    <div id="route-info"></div>
+  </div>
+
+  <div id="map"></div>
+
+  <script>
+    let map;
+    let directionsService;
+    let directionsRenderer;
+
+    function initMap() {
+      // 初始地图中心：上海
+      const shanghai = {
+        lat: 31.2304,
+        lng: 121.4737
+      };
+
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: shanghai,
+        zoom: 12,
+        mapTypeControl: true,
+        streetViewControl: true,
+        fullscreenControl: true
+      });
+
+      directionsService = new google.maps.DirectionsService();
+
+      directionsRenderer = new google.maps.DirectionsRenderer({
+        map: map,
+        suppressMarkers: false,
+        polylineOptions: {
+          strokeColor: "#1a73e8",
+          strokeOpacity: 0.9,
+          strokeWeight: 6
+        }
+      });
+
+      // 页面加载后自动绘制一次路线
+      drawRoute();
+    }
+
+    function drawRoute() {
+      const origin = "上海人民广场";
+      const destination = "上海虹桥火车站";
+
+      const request = {
+        origin: origin,
+        destination: destination,
+        travelMode: google.maps.TravelMode.DRIVING
+      };
+
+      directionsService.route(request, function(result, status) {
+        const infoBox = document.getElementById("route-info");
+
+        if (status === "OK") {
+          directionsRenderer.setDirections(result);
+
+          const route = result.routes[0];
+          const leg = route.legs[0];
+
+          infoBox.innerHTML = `
+            <p><strong>距离：</strong>${leg.distance.text}</p>
+            <p><strong>预计时间：</strong>${leg.duration.text}</p>
+          `;
+        } else {
+          infoBox.innerHTML = `
+            <p style="color: red;">路线获取失败：${status}</p>
+          `;
+          console.error("Directions request failed due to " + status);
+        }
+      });
+    }
+  </script>
+
+  <script
+    async
+    defer
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA_n2zG5jkiFJDH-weYSrvcmZdgubXY3mo&callback=initMap&language=zh-CN&region=CN">
+  </script>
+</body>
+</html>
